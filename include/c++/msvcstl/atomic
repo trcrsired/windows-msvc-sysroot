@@ -124,7 +124,7 @@ extern "C" inline void _Check_memory_order(const unsigned int _Order) noexcept {
         break;                                                     \
     default:                                                       \
         _INVALID_MEMORY_ORDER;                                     \
-        _FALLTHROUGH;                                              \
+        [[fallthrough]];                                           \
     case _Atomic_memory_order_acq_rel:                             \
     case _Atomic_memory_order_seq_cst:                             \
         _Result = _Intrinsic(__VA_ARGS__);                         \
@@ -1143,7 +1143,7 @@ struct _Atomic_storage<_Ty&, 16> { // lock-free using 16-byte intrinsics
         case memory_order_acq_rel:
         default:
             _INVALID_MEMORY_ORDER;
-            _FALLTHROUGH;
+            [[fallthrough]];
         case memory_order_seq_cst:
             (void) _InterlockedCompareExchange128(_Storage_ptr, 0, 0, &_Result._Low);
             break;
@@ -2244,16 +2244,19 @@ public:
 #if _HAS_CXX20
     using _Base::wait;
     void wait(const _Ty _Expected, const memory_order _Order = memory_order_seq_cst) const volatile noexcept {
+        static_assert(_Deprecate_non_lock_free_volatile<_Ty>, "Never fails");
         const_cast<const atomic*>(this)->_Base::wait(_Expected, _Order);
     }
 
     using _Base::notify_one;
     void notify_one() volatile noexcept {
+        static_assert(_Deprecate_non_lock_free_volatile<_Ty>, "Never fails");
         const_cast<atomic*>(this)->_Base::notify_one();
     }
 
     using _Base::notify_all;
     void notify_all() volatile noexcept {
+        static_assert(_Deprecate_non_lock_free_volatile<_Ty>, "Never fails");
         const_cast<atomic*>(this)->_Base::notify_all();
     }
 #endif // _HAS_CXX20

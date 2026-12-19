@@ -3,3 +3,6 @@
 include/en-US
 include/zh-CN
 __pycache__/
+__pycache_/*
+*~
+

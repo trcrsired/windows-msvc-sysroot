@@ -4722,15 +4722,21 @@ namespace ranges {
         /* [[no_unique_address]] */ _Vw _Range{};
 
         template <class _Base>
+        static constexpr bool _Has_real_reference_to_element =
+            is_reference_v<tuple_element_t<_Index, range_reference_t<_Base>>>;
+        template <class _Base>
+            requires is_reference_v<range_reference_t<_Base>>
+        static constexpr bool _Has_real_reference_to_element<_Base> =
+            is_reference_v<decltype(_STD get<_Index>(*_STD declval<iterator_t<_Base>>()))>;
+
+        template <class _Base>
         struct _Category_base {};
 
         template <forward_range _Base>
         struct _Category_base<_Base> {
-            using iterator_category =
-                conditional_t<!is_lvalue_reference_v<decltype(_STD get<_Index>(*_STD declval<iterator_t<_Base>>()))>,
-                    input_iterator_tag,
-                    conditional_t<derived_from<_Iter_cat_t<iterator_t<_Base>>, random_access_iterator_tag>,
-                        random_access_iterator_tag, _Iter_cat_t<iterator_t<_Base>>>>;
+            using iterator_category = conditional_t<!_Has_real_reference_to_element<_Base>, input_iterator_tag,
+                conditional_t<derived_from<_Iter_cat_t<iterator_t<_Base>>, random_access_iterator_tag>,
+                    random_access_iterator_tag, _Iter_cat_t<iterator_t<_Base>>>>;
         };
 
         template <bool _Const>
@@ -9033,7 +9039,9 @@ namespace ranges {
             _NODISCARD friend constexpr _Iterator operator+(const _Iterator& _It, const difference_type _Off)
                 requires _Cartesian_product_is_random_access<_Const, _First, _Rest...>
             {
-                return _Iterator{_It} += _Off;
+                auto _Tmp = _It;
+                _Tmp += _Off;
+                return _Tmp;
             }
 
             _NODISCARD friend constexpr _Iterator operator+(const difference_type _Off, const _Iterator& _It)
@@ -9045,7 +9053,9 @@ namespace ranges {
             _NODISCARD friend constexpr _Iterator operator-(const _Iterator& _It, const difference_type _Off)
                 requires _Cartesian_product_is_random_access<_Const, _First, _Rest...>
             {
-                return _Iterator{_It} -= _Off;
+                auto _Tmp = _It;
+                _Tmp -= _Off;
+                return _Tmp;
             }
 
             _NODISCARD friend constexpr difference_type operator-(const _Iterator& _Left, const _Iterator& _Right)
