@@ -36,7 +36,6 @@
 // Freestanding
 /* #undef _LIBCPP_FREESTANDING */
 
-// Hardening.
 #define _LIBCPP_HARDENING_MODE_DEFAULT 2
 #define _LIBCPP_ASSERTION_SEMANTIC_DEFAULT 2
 
